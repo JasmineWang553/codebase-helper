@@ -3,6 +3,8 @@
 **An MCP server that lets Claude search any GitHub repo you give it and answer with links to the exact lines of code.**
 MCP is the standard way to plug outside tools into AI apps like Claude.
 
+https://github.com/user-attachments/assets/8ef611b3-41fb-4f02-b7fa-5b11a7036382
+
 ## Example
 
 > **You:** Use codebase-helper. How many redirects does https://github.com/psf/requests follow before giving up?
