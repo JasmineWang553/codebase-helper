@@ -1,0 +1,89 @@
+#!/bin/sh
+# ./setup                                  set up codebase-helper on this computer, or bring it up to date
+# ./setup https://github.com/owner/name    the same, and add a repo
+# ./setup stop                             stop it and disconnect Claude Code
+# ./setup key anna                         run one of the app's own commands. "./setup help" lists them
+set -eu
+cd "$(dirname "$0")"
+
+name=codebase-helper
+port=${WEB_PORT:-8321}
+address=http://127.0.0.1:$port/mcp
+claude=${CLAUDE_CODE_EXECPATH:-claude} # Set when Claude Code itself runs this.
+
+fail() {
+  printf '\nSetup stopped. %s\n' "$1" >&2
+  exit 1
+}
+
+app() {
+  docker exec "$name" node src/index.ts "$@"
+}
+
+check_docker() {
+  command -v docker >/dev/null || fail "Install Docker first, then run this again: https://docs.docker.com/get-started/get-docker/"
+  problem=$(docker info 2>&1 >/dev/null) && return
+  case $problem in
+    *"permission denied"*) fail "Your user is not allowed to use Docker. This page says how to allow it: https://docs.docker.com/engine/install/linux-postinstall/" ;;
+    *) fail "Docker is not running. Start it, then run this again. On Mac and Windows, open the Docker Desktop app. Help: https://docs.docker.com/engine/daemon/start/" ;;
+  esac
+}
+
+start_app() {
+  log=$(docker build -t "$name" . 2>&1) || fail "The app could not be built. Check your internet connection, then run this again.
+$(echo "$log" | tail -n 5)"
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  # Everything worth keeping is in the volume, so the container can be replaced at any time. Only this computer can reach the port.
+  log=$(docker run -d --name "$name" --restart unless-stopped --init --cap-drop ALL --security-opt no-new-privileges \
+    -p "127.0.0.1:$port:8321" -v "$name-data:/data" -e KEEP_PRIVATE_HOURS -e KEEP_PUBLIC_DAYS "$name" web 2>&1) ||
+    fail "The app could not be started. If another program uses port $port, try: WEB_PORT=8400 ./setup
+$log"
+  tries=0
+  until docker logs "$name" 2>&1 | grep -q "Serving on"; do
+    tries=$((tries + 1))
+    [ $tries -lt 30 ] || fail "The app did not start. Its messages:
+$(docker logs "$name" 2>&1 | tail -n 5)"
+    sleep 1
+  done
+}
+
+# Prints what Claude Code knows about the app. This can include the key, so it must not be shown.
+connection() {
+  "$claude" mcp get "$name" 2>/dev/null || true
+}
+
+connect_claude() {
+  command -v "$claude" >/dev/null ||
+    fail "The app is running, but Claude Code was not found. Install it from https://claude.com/claude-code, then run this again."
+  current=$(connection)
+  case $current in
+    *"$address"*Failed* | *Failed*"$address"* | "") ;;
+    *"$address"*) return ;;
+    *) fail "The app is running, but Claude Code already uses another codebase-helper. To use this one, run \"claude mcp remove $name\", then run this again." ;;
+  esac
+  [ -z "$current" ] || "$claude" mcp remove --scope user "$name" >/dev/null
+  key=$(app key owner | grep -oE '[0-9a-f]{64}')
+  "$claude" mcp add --scope user --transport http "$name" "$address" --header "Authorization: Bearer $key" >/dev/null ||
+    fail "Claude Code could not be connected."
+  case $(connection) in *Failed*) fail "Claude Code can't reach the app at $address." ;; esac
+}
+
+stop_app() {
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  case $(connection) in *"$address"*) "$claude" mcp remove --scope user "$name" >/dev/null ;; esac
+  echo "Stopped, and disconnected from Claude Code. Your repos are kept. To start again, run ./setup"
+}
+
+check_docker
+case ${1:-} in
+  "" | https://*)
+    echo "1 of 2  Building and starting the app (a few minutes the first time)"
+    start_app
+    echo "2 of 2  Connecting Claude Code"
+    connect_claude
+    if [ $# -gt 0 ]; then app add "$1" || fail "The app is running, but the repo was not added. Fix the problem above, then run this again."; fi
+    printf '\nReady. Open a new Claude Code chat and ask, for example:\n\n  Use codebase-helper. How does https://github.com/psf/requests follow redirects?\n'
+    ;;
+  stop) stop_app ;;
+  *) app "$@" ;;
+esac

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 830" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="14" fill="#1f2328" role="img" aria-label="Your question goes to Claude, then to the app on your computer, and an answer with links comes back">
+<style>.t{font-weight:600;font-size:15px}.m{fill:#59636e;font-size:13px}.b{fill:#fff;stroke:#1f2328;stroke-width:1.5}.l{fill:#f3f4f6;stroke:#6e7781;stroke-width:1.5}.d{stroke-dasharray:6 5}.go{stroke:#2f7de1;stroke-width:2;fill:none}.back{stroke:#1f9d61;stroke-width:2;fill:none}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7de1"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f9d61"/></marker></defs>
+<rect width="860" height="830" rx="12" fill="#fff"/>
+<rect class="l" x="20" y="256" width="820" height="424" rx="14"/><text class="t" x="430" y="282" text-anchor="middle">Your computer</text><text class="m" x="430" y="302" text-anchor="middle">tailnet IP 100.x.x.x</text>
+<path class="go" d="M24 28H64" marker-end="url(#a)"/><text x="72" y="33">what is sent</text>
+<path class="back" d="M24 52H64" marker-end="url(#g)"/><text x="72" y="57">what comes back</text>
+<rect class="b" x="330" y="16" width="200" height="50" rx="8"/><text class="t" x="430" y="46" text-anchor="middle">You</text>
+<path class="go" d="M350 66V96H130V138" marker-end="url(#a)"/><text x="146" y="88">question + repo link</text>
+<path class="back" d="M210 138V114H385V68" marker-end="url(#g)"/><text x="220" y="133">answer with links</text>
+<path class="go" d="M530 32H740V298" marker-end="url(#a)"/><text x="590" y="24">question + repo link</text>
+<path class="back" d="M640 298V54H532" marker-end="url(#g)"/><text x="632" y="180" text-anchor="end">answer with links</text>
+<rect class="b" x="40" y="140" width="300" height="56" rx="8"/><text class="t" x="190" y="164" text-anchor="middle">Claude in the browser</text><text class="m" x="190" y="184" text-anchor="middle">or on another computer</text>
+
+<path class="go" d="M90 196V298" marker-end="url(#a)"/><text x="100" y="222">search words</text><text x="100" y="241">+ your key</text>
+<path class="back" d="M230 298V198" marker-end="url(#g)"/><text x="240" y="222">code lines</text><text x="240" y="241">+ links</text>
+<rect class="b d" x="40" y="300" width="300" height="76" rx="8"/><text class="t" x="56" y="324">Tailscale public address (optional)</text><text class="m" x="56" y="345">https://your-computer.your-</text><text class="m" x="56" y="364">tailnet.ts.net/mcp</text>
+<rect class="b" x="540" y="300" width="270" height="56" rx="8"/><text class="t" x="675" y="324" text-anchor="middle">Claude Code</text><text class="m" x="675" y="344" text-anchor="middle">in your terminal</text>
+<path class="go" d="M90 376V462" marker-end="url(#a)"/><text x="100" y="424">same request</text>
+<path class="back" d="M230 462V378" marker-end="url(#g)"/><text x="240" y="424">code lines + links</text>
+<path class="go" d="M740 356V400H470V462" marker-end="url(#a)"/><text x="480" y="392">search words + your key</text>
+<path class="back" d="M540 462V430H790V358" marker-end="url(#g)"/><text x="552" y="450">code lines + links</text>
+<rect class="b" x="40" y="464" width="520" height="196" rx="10"/><text class="t" x="60" y="490">Docker · codebase-helper MCP server</text><text class="m" x="60" y="510">127.0.0.1:8321, only this computer can reach it</text>
+<rect class="l" x="60" y="526" width="480" height="50" rx="8"/><text x="300" y="546" text-anchor="middle">1. Checks your key</text><text x="300" y="566" text-anchor="middle">2. Finds the code that matches</text>
+<rect class="l" x="60" y="590" width="480" height="54" rx="8"/><text x="300" y="612" text-anchor="middle">Searchable copy of the repos you added</text><text class="m" x="300" y="632" text-anchor="middle">old copies delete themselves</text>
+<rect class="b" x="150" y="750" width="300" height="60" rx="8"/><text class="t" x="300" y="775" text-anchor="middle">GitHub</text><text class="m" x="300" y="796" text-anchor="middle">private repo? you sign in here first</text>
+<path class="go" d="M220 660V748" marker-end="url(#a)"/><text x="212" y="712" text-anchor="end">repo link</text>
+<path class="back" d="M380 750V662" marker-end="url(#g)"/><text x="390" y="712">code</text>
+</svg>
