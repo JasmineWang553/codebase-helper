@@ -121,6 +121,8 @@ class App:
     async def mcp(self) -> None:
         from .tools import create_mcp_server
 
+        # Ctrl+C ends this process at once, although it is waiting for input. The worker then ends by itself.
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
         worker = await Worker.start()
         try:
             visitor = Visitor(self.helper, self.people, OWNER, worker.wake, is_web=False)

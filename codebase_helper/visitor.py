@@ -81,7 +81,9 @@ class Visitor:
     async def list_repos(self) -> list[str]:
         repos = self._helper.list_repos()
         visible = await asyncio.gather(*(self._may_see(repo) for repo in repos))
-        return [f"{repo.id}: {self._state(repo)}" for repo, is_visible in zip(repos, visible, strict=True) if is_visible]
+        return [
+            f"{repo.id}: {self._state(repo)}" for repo, is_visible in zip(repos, visible, strict=True) if is_visible
+        ]
 
     async def search(self, link: str, query: str, mode: SearchMode, limit: int) -> tuple[list[Snippet], str]:
         """Returns what was found, and a note if the answer may be incomplete."""

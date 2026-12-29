@@ -102,12 +102,31 @@ You can ask right away: exact words are searchable within seconds, and search by
 | django/django | 6,456 | 9 seconds | about 4 to 5 hours* | about 900 MB* |
 
 Measured on a 4-core laptop (Intel i7-1185G7) that was also doing other work. *Estimated from the other repos.
+The app has since been rewritten from TypeScript to Python. Only pallets/itsdangerous was measured again: search by meaning took 24 to 44 seconds, and the TypeScript version took 32 to 44 seconds on the same day.
 
 Later updates only redo the files that changed. The limits are 10,000 files and a 500 MB download.
 
 ## How it works
 
 ![How a question reaches the app and an answer comes back](docs/how-it-works.svg)
+
+The app is written in Python: [Starlette](https://starlette.dev) and [Uvicorn](https://uvicorn.dev) for the web server, the official [MCP SDK](https://github.com/modelcontextprotocol/python-sdk), and SQLite for the index.
+
+| To read about | Open |
+|---|---|
+| The web server and the key check | [`web.py`](codebase_helper/web.py) |
+| The tools Claude gets | [`tools.py`](codebase_helper/tools.py) |
+| Who may see which repo | [`visitor.py`](codebase_helper/visitor.py) |
+| Indexing and search | [`helper.py`](codebase_helper/helper.py) |
+
+To run the tests, with Python 3.13 or 3.14 and Git:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest
+.venv/bin/mypy
+```
 
 ## Your code
 

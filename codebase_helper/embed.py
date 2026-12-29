@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 import threading
 from collections.abc import Callable, Sequence
@@ -70,6 +71,8 @@ class LocalEmbedder:
             return
         from huggingface_hub import hf_hub_download
 
+        # Without this, it tells people to set up a Hugging Face account, which they don't need.
+        logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
         self._on_progress("Downloading the search model (about 160 MB, only the first time)")
         for name in missing:
             hf_hub_download(MODEL, name, local_dir=self._folder)

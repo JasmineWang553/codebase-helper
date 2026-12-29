@@ -195,9 +195,7 @@ class CodebaseHelper:
 
     def users_since(self, id: str, since: float) -> list[str]:
         """Who used a repo after a point in time, latest first."""
-        rows = self._db.execute(
-            "SELECT person FROM uses WHERE repo_id = ? AND at >= ? ORDER BY at DESC", (id, since)
-        )
+        rows = self._db.execute("SELECT person FROM uses WHERE repo_id = ? AND at >= ? ORDER BY at DESC", (id, since))
         return [row["person"] for row in rows]
 
     def remove(self, id: str, still_unwanted: Callable[[], bool] = lambda: True) -> bool:
@@ -277,7 +275,9 @@ class CodebaseHelper:
             self._db.execute(
                 """INSERT INTO repos (id, url, indexed_commit, index_version) VALUES (?, ?, ?, ?)
                    ON CONFLICT (id) DO UPDATE SET
-                     indexed_commit = excluded.indexed_commit, index_version = excluded.index_version, problem = NULL""",
+                     indexed_commit = excluded.indexed_commit,
+                     index_version = excluded.index_version,
+                     problem = NULL""",
                 (id, repo_url(id), commit, version),
             )
         return UpdateResult(

@@ -18,9 +18,7 @@ from .models import UserError
 CHECK_TIMEOUT_SECONDS = 10
 MAX_DOWNLOAD_BYTES = 500 * 1024 * 1024
 
-REPO_LINK = re.compile(
-    r"(?:https://github\.com/)?([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+?)(?:\.git)?/?(?:[?#].*)?"
-)
+REPO_LINK = re.compile(r"(?:https://github\.com/)?([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+?)(?:\.git)?/?(?:[?#].*)?")
 NEWEST_COMMIT = re.compile(rb"001e# service=git-upload-pack\n0000\w{4}([0-9a-f]{40,64}) HEAD\0")
 
 
@@ -49,8 +47,8 @@ def repo_url(id: str) -> str:
 def web_client() -> httpx2.AsyncClient:
     """An HTTP client for GitHub.
 
-    trust_env=False matters: without it, a GitHub login saved in ~/.netrc would be sent along,
-    and the owner's private repos would look public.
+    trust_env=False means that this computer's own settings, such as a proxy, are not used.
+    No saved GitHub login may be used either, because the owner's private repos would then look public.
     """
     return httpx2.AsyncClient(trust_env=False, follow_redirects=True, timeout=CHECK_TIMEOUT_SECONDS)
 

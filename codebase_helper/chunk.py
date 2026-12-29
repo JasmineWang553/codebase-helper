@@ -85,8 +85,7 @@ def chunk_text(text: str) -> list[Chunk]:
     Every line lands in exactly one chunk.
     """
     lines = [
-        f"{line[:MAX_LINE_CHARS]} …[line cut]" if len(line) > MAX_LINE_CHARS else line
-        for line in split_lines(text)
+        f"{line[:MAX_LINE_CHARS]} …[line cut]" if len(line) > MAX_LINE_CHARS else line for line in split_lines(text)
     ]
     chunks: list[Chunk] = []
     start = 0

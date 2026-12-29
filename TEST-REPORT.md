@@ -1,6 +1,50 @@
 # Test report
 
-The app found the code for all 3 questions that have an answer. For the one that doesn't, the answer was "I don't know". Tested on 28 December 2026.
+The app was first written in TypeScript and then rewritten in Python. This report has two parts: what was tested on the Python version, and older results from the TypeScript version that were not repeated.
+
+# Python version
+
+Tested on 29 December 2026.
+
+| What was tried | Result |
+|---|---|
+| Automatic tests | All pass, none skipped. They cover everything the 34 TypeScript tests did, and a few new cases |
+| Type check | No errors |
+| Real Docker container and a real MCP client: add pallets/itsdangerous, search it, read a file | Worked |
+| The same with no key, or a wrong key | Refused, with error 401 |
+| Open data made by the TypeScript version | The key, the GitHub sign-in and the indexed repos still worked |
+| 11 searches in that data, in both versions | The same results in the same order |
+| Index psf/requests and pallets/flask in both versions | The same 2,364 pieces |
+| Turn the same 65 texts into vectors in both versions | Practically equal: the lowest similarity was 0.9999995, where 1 is equal |
+| `./setup`, alone and with a link, then `list`, `key`, `cancel`, `find`, `remove` and `stop` | Worked with real Docker, from a copy with other names. A small script stood in for Claude Code |
+
+To run the tests, see the [README](README.md#how-it-works).
+
+## Speed
+
+pallets/itsdangerous, on a 4-core laptop (Intel i7-1185G7), in Docker.
+
+| | TypeScript | Python |
+|---|---|---|
+| Ready to search by words, after adding it | 1.4 seconds | 1.2 to 1.4 seconds |
+| Ready to search by meaning (3 runs each, model already downloaded) | 32, 35 and 44 seconds | 24, 24 and 44 seconds |
+| One search by words (middle of 60) | 3 ms | 8 ms |
+| One search by meaning (middle of 60) | 16 ms | 18 ms |
+
+The times for search by meaning vary too much between runs to call either version faster.
+
+## Not tested on the Python version
+
+- A sign-in at the real GitHub, and a real private repo. Automatic tests cover both with a stand-in for GitHub.
+- Real chats with Claude, in the browser or the CLI, and the public Tailscale address.
+- Repos bigger than pallets/flask, and search by meaning in anything bigger than pallets/itsdangerous.
+- macOS and Windows.
+
+# TypeScript version
+
+These results are from 28 December 2026 and were not repeated on the Python version.
+
+The app found the code for all 3 questions that have an answer. For the one that doesn't, the answer was "I don't know".
 
 Claude wrote these answers from the app's search results. The app supplies the links. Claude is told, not forced, to use them and to say "I don't know".
 
@@ -47,5 +91,3 @@ Five real Claude chats used the app by themselves, after a fresh `./setup`.
 | How does it send an email? | Said it found no code for that | Right |
 | Explain some code to me | Asked which repo | Right |
 | What does this private repo do? | Read nothing, and gave a GitHub sign-in code | Right |
-
-34 automatic tests pass, none skipped: `npm install`, then `npm test`.

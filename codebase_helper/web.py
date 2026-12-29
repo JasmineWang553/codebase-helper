@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 import uvicorn
-from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.requests import Request
@@ -16,6 +16,7 @@ from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 from uvicorn.protocols.http.h11_impl import H11Protocol
 
+from .models import UserError
 from .tools import create_mcp_server
 from .visitor import Visitor
 
@@ -76,12 +77,15 @@ class McpEndpoint:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if self._active >= MAX_REQUESTS:
             return await refuse(503, "Too many requests at once", **{"Retry-After": "1"})(scope, receive, send)
-        manager = StreamableHTTPSessionManager(
-            create_mcp_server(Request(scope).state.visitor)._lowlevel_server,
+        server = create_mcp_server(Request(scope).state.visitor)
+        # Of the app that this makes, only the part that answers requests is used: DoorCheck does the other checks.
+        server.streamable_http_app(
+            stateless_http=True,
             json_response=True,
-            stateless=True,
             max_request_body_size=MAX_BODY_BYTES,
+            transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
         )
+        manager = server.session_manager
         self._active += 1
         try:
             async with asyncio.timeout(ANSWER_TIMEOUT_SECONDS), manager.run():
@@ -135,9 +139,22 @@ class RunningWeb:
         await self._serving
 
 
+def listen(host: str, port: int) -> socket.socket:
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    # Naming TCP makes asyncio send small answers at once. Otherwise each one waits about 40 ms.
+    listener = socket.socket(family, socket.SOCK_STREAM, socket.IPPROTO_TCP)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        listener.bind((host, port))
+    except OSError as error:
+        listener.close()
+        raise UserError(f"The app could not use port {port} on {host}. {error.strerror}.") from error
+    return listener
+
+
 async def start_web(visitor_with: VisitorWith, host: str, port: int) -> RunningWeb:
     """Port 0 means any free port."""
-    listener = socket.create_server((host, port))
+    listener = listen(host, port)
     config = uvicorn.Config(
         create_app(visitor_with),
         http=ImpatientProtocol,

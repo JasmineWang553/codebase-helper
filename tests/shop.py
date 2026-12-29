@@ -57,7 +57,9 @@ FILES = {
     "scripts/deploy.sh": "#!/bin/sh\nrsync_release production\n",
     "lib/Mailer.rb": "class Mailer\n  def deliver_newsletter\n    :sent\n  end\nend\n",
     "src/core.rs": "pub fn checksum_block(data: &[u8]) -> u32 {\n    data.len() as u32\n}\n",
-    "src/build/plan.ts": "\n".join(f'export function step{i}() {{\n  return "marker_{i}_end";\n}}\n' for i in range(40)),
+    "src/build/plan.ts": "\n".join(
+        f'export function step{i}() {{\n  return "marker_{i}_end";\n}}\n' for i in range(40)
+    ),
     "docs/guide.md": "# Guide\n\nHow to frobnicate.\n",
     "logo.bin": "binary_blob\0\0",
     "prod.env": "SECRET=do_not_index_me\n",
