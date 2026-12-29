@@ -17,7 +17,7 @@ fail() {
 }
 
 app() {
-  docker exec "$name" node src/index.ts "$@"
+  docker exec "$name" python -m codebase_helper "$@"
 }
 
 check_docker() {
